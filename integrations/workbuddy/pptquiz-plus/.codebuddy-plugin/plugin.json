@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pptquiz-plus",
+  "version": "1.0.0",
+  "description": "PPT 转讲解视频与考核 Plus 版：CogVideoX 图生视频动图、拖动条比例、token 用量报告、S3 产物推送。安装即得 MCP 连接器与自动勾选栏技能。",
+  "author": {
+    "name": "Zibin-git",
+    "url": "https://github.com/Zibin-git"
+  },
+  "homepage": "https://github.com/Zibin-git/ppt-training-video-quiz-mcp-plus",
+  "repository": "https://github.com/Zibin-git/ppt-training-video-quiz-mcp-plus",
+  "license": "MIT",
+  "keywords": ["ppt", "video", "quiz", "training", "mcp", "cogvideox", "s3"],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "PPT 培训视频与考核 Plus",
+          "en": "PPT Training Video & Quiz Plus"
+        },
+        "description": {
+          "zh": "解析 PPT 生成讲解视频（可选 CogVideoX AI 动图）、字幕与考核题；产物可推送对象存储；提到 pptquiz-plus 时自动显示参数勾选栏。",
+          "en": "Parse a PPT into narrated training videos (optional CogVideoX animated clips) with quizzes and S3 artifact delivery; shows the parameter checklist on pptquiz-plus mention."
+        }
+      },
+      "connectors": [
+        {
+          "id": "pptquiz-plus.pptquiz-plus",
+          "name": "pptquiz-plus",
+          "displayName": {
+            "zh": "PPT 培训视频生成 Plus",
+            "en": "PPT quiz generator Plus"
+          },
+          "description": {
+            "zh": "解析 PPT、生成出图/动图/TTS/视频、打包 HTML 与考核题、推送对象存储",
+            "en": "Parse slides, generate images/animated clips/TTS/video, package the HTML quiz, and push artifacts to object storage"
+          },
+          "provider": "zhipu",
+          "auth": {
+            "type": "token"
+          }
+        }
+      ]
+    }
+  }
+}

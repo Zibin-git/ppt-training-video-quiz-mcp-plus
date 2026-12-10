@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PPT training video and quiz">
+  <rect x="6" y="10" width="52" height="34" rx="5" fill="#2563eb"/>
+  <rect x="11" y="15" width="42" height="24" rx="2" fill="#eff6ff"/>
+  <path d="M27 20 L41 27 L27 34 Z" fill="#16a34a"/>
+  <rect x="16" y="50" width="32" height="5" rx="2.5" fill="#2563eb"/>
+  <circle cx="49" cy="48" r="11" fill="#16a34a"/>
+  <path d="M44 48 L48 52 L55 44" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

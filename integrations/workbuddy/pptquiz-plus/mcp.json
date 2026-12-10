@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "pptquiz-plus": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "ZHIPU_API_KEY",
+        "-e",
+        "PPTVS_HOST_SHARE=${PLUGIN_DATA}/share",
+        "-e",
+        "PPTVS_HOST_STORAGE=${PLUGIN_DATA}/storage",
+        "-e",
+        "PPTVS_HOST_TASKS=${PLUGIN_DATA}/tasks",
+        "-e",
+        "PPTVS_S3_ENDPOINT",
+        "-e",
+        "PPTVS_S3_BUCKET",
+        "-e",
+        "PPTVS_S3_ACCESS_KEY",
+        "-e",
+        "PPTVS_S3_SECRET_KEY",
+        "-e",
+        "PPTVS_S3_REGION",
+        "-e",
+        "PPTVS_S3_PREFIX",
+        "-e",
+        "PPTVS_S3_PRESIGN_EXPIRES",
+        "-v",
+        "${PLUGIN_DATA}/share:/ppt:ro",
+        "-v",
+        "${PLUGIN_DATA}/storage:/app/storage",
+        "-v",
+        "${PLUGIN_DATA}/tasks:/app/tasks",
+        "ghcr.io/zibin-git/ppt-training-video-quiz-mcp-plus:latest"
+      ],
+      "env": {
+        "ZHIPU_API_KEY": ""
+      }
+    }
+  }
+}
