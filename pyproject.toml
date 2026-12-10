@@ -13,6 +13,10 @@ dependencies = [
     "certifi>=2024.1.1",
 ]
 
+[project.optional-dependencies]
+# Hosted deployments: push artifacts to user-owned S3-compatible storage.
+s3 = ["boto3>=1.28"]
+
 [project.scripts]
 pptquiz-mcp = "pptquiz.mcp_server:main"
 
