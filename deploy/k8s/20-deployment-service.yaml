@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
       - name: pptquiz
-        image: ghcr.io/zibin-git/ppt-training-video-quiz-mcp:99b682a485e92e9cac39e6f5f9f3c311b6c93004
+        image: ghcr.io/zibin-git/ppt-training-video-quiz-mcp:18bcb0ee556e2c287d3ff9a1b02edf882dde4f6c
         imagePullPolicy: Always
         # 与本地 Docker 共用同一镜像：通过 --transport 切到 streamable-http
         args: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000", "--path", "/mcp"]
