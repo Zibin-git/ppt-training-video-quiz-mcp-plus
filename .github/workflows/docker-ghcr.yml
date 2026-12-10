@@ -1,0 +1,82 @@
+name: Build and push image to GHCR
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: ghcr-${{ github.ref }}
+  cancel-in-progress: true
+
+# GHCR package names must be lowercase. Keep this in sync with
+# deploy/k8s/20-deployment-service.yaml and integrations/workbuddy/*/mcp.cloud.json.
+env:
+  IMAGE: ghcr.io/zibin-git/ppt-training-video-quiz-mcp
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=sha,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Argo CD watches Git, not the registry. Pin the immutable commit SHA
+      # into the manifest so the Git change triggers a real rollout.
+      - name: Pin image tag in K8s manifest
+        if: github.ref == 'refs/heads/main'
+        run: |
+          sed -i "s|image: ghcr.io/zibin-git/ppt-training-video-quiz-mcp:.*|image: ghcr.io/zibin-git/ppt-training-video-quiz-mcp:${{ github.sha }}|" deploy/k8s/20-deployment-service.yaml
+
+      - name: Commit manifest update
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/k8s/20-deployment-service.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: roll pptquiz image to ${{ github.sha }}"
+            git push
+          fi

@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "pptquiz": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "ZHIPU_API_KEY",
+        "-e",
+        "PPTVS_HOST_SHARE=./.pptquiz/share",
+        "-e",
+        "PPTVS_HOST_STORAGE=./.pptquiz/storage",
+        "-e",
+        "PPTVS_HOST_TASKS=./.pptquiz/tasks",
+        "-v",
+        "./.pptquiz/share:/ppt:ro",
+        "-v",
+        "./.pptquiz/storage:/app/storage",
+        "-v",
+        "./.pptquiz/tasks:/app/tasks",
+        "pptquiz-mcp:latest"
+      ],
+      "env": {
+        "ZHIPU_API_KEY": ""
+      }
+    }
+  }
+}

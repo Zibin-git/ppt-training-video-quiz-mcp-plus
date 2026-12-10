@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "pptquiz": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "ZHIPU_API_KEY",
+        "-e",
+        "PPTVS_HOST_SHARE=${PLUGIN_DATA}/share",
+        "-e",
+        "PPTVS_HOST_STORAGE=${PLUGIN_DATA}/storage",
+        "-e",
+        "PPTVS_HOST_TASKS=${PLUGIN_DATA}/tasks",
+        "-v",
+        "${PLUGIN_DATA}/share:/ppt:ro",
+        "-v",
+        "${PLUGIN_DATA}/storage:/app/storage",
+        "-v",
+        "${PLUGIN_DATA}/tasks:/app/tasks",
+        "pptquiz-mcp:latest"
+      ],
+      "env": {
+        "ZHIPU_API_KEY": ""
+      }
+    }
+  }
+}

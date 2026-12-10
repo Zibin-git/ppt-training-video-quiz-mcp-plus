@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+.venv
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+storage/
+tasks/
+tests/
+.local-tools/
+tools/
+*.log

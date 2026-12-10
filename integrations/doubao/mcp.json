@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "pptquiz": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "ZHIPU_API_KEY",
+        "-e",
+        "PPTVS_HOST_SHARE=D:/ppt-training-video-quiz-mcp/.doubao-data/share",
+        "-e",
+        "PPTVS_HOST_STORAGE=D:/ppt-training-video-quiz-mcp/.doubao-data/storage",
+        "-e",
+        "PPTVS_HOST_TASKS=D:/ppt-training-video-quiz-mcp/.doubao-data/tasks",
+        "-v",
+        "D:/ppt-training-video-quiz-mcp/.doubao-data/share:/ppt:ro",
+        "-v",
+        "D:/ppt-training-video-quiz-mcp/.doubao-data/storage:/app/storage",
+        "-v",
+        "D:/ppt-training-video-quiz-mcp/.doubao-data/tasks:/app/tasks",
+        "pptquiz-mcp:latest"
+      ],
+      "env": {
+        "ZHIPU_API_KEY": ""
+      }
+    }
+  }
+}

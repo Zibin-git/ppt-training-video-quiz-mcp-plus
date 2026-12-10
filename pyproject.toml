@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppt-training-video-quiz-mcp"
+version = "0.1.0"
+description = "MCP server for PPT-driven training video and assessment generation"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0,<2",
+    "edge-tts>=7,<8",
+    "certifi>=2024.1.1",
+]
+
+[project.scripts]
+pptquiz-mcp = "pptquiz.mcp_server:main"
+
+[tool.setuptools]
+packages = ["pptquiz"]

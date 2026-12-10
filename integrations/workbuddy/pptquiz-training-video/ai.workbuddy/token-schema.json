@@ -1,0 +1,22 @@
+{
+  "title": "连接 PPT 培训视频服务",
+  "title_en": "Connect PPT training video service",
+  "description": "填写智谱 API Key，用于语音合成、出图和文本分析。密钥只保存在本机。",
+  "description_en": "Enter your Zhipu API key for TTS, images, and text analysis. The key stays on this machine.",
+  "docUrl": "https://open.bigmodel.cn/",
+  "docLabel": "获取 API Key",
+  "docLabel_en": "Get API key",
+  "fields": [
+    {
+      "key": "ZHIPU_API_KEY",
+      "label": "智谱 API Key",
+      "label_en": "Zhipu API key",
+      "type": "password",
+      "required": true,
+      "placeholder": "your_zhipu_api_key_here",
+      "placeholder_en": "your_zhipu_api_key_here",
+      "description": "在智谱开放平台创建的 API Key。",
+      "description_en": "Create an API key in the Zhipu console."
+    }
+  ]
+}

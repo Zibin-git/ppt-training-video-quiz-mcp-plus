@@ -1,0 +1,22 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: you@example.com            # 改成你的邮箱
+    privateKeySecretRef: {name: letsencrypt-prod}
+    solvers:
+    - http01:
+        ingress: {class: nginx}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mcp-tls
+  namespace: pptquiz
+spec:
+  secretName: mcp-tls
+  dnsNames: [mcp.example.com]
+  issuerRef: {name: letsencrypt-prod, kind: ClusterIssuer}

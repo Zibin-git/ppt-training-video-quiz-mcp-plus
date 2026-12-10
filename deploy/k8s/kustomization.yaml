@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- 00-namespace-pvc.yaml
+- 20-deployment-service.yaml
+- 30-cert-manager.yaml
+- 40-ingress.yaml
+- 50-web-portal.yaml
+
+# 10-secret.yaml 故意不纳入 GitOps：密钥用 kubectl create secret 单独维护。
+# 60-argocd-ingress.yaml / 70-dashboard-ingress.yaml 在对应组件安装后再应用。
