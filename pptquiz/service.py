@@ -18,8 +18,8 @@ import zipfile
 from pathlib import Path
 from typing import Any, Optional
 
-from . import (config, contract, llm, ppt_parser, presentation, progress,
-               quiz_engine, scheduler, story_engine)
+from . import (artifact_sink, config, contract, llm, ppt_parser, presentation,
+               progress, quiz_engine, scheduler, story_engine)
 
 TASK_QUEUE: "queue.Queue[tuple[str, str]]" = queue.Queue()
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
@@ -220,6 +220,7 @@ def health(scope=None) -> dict:
         "min_call_interval": config.min_call_interval(),
         "transport": config.transport(),
         "public_url": config.public_url(),
+        "artifact_sink": artifact_sink.status(),
         "scheduler": scheduler.status(),
         "edition": config.EDITION,
         "key_present": llm.credentials_ready(),
@@ -725,6 +726,27 @@ def _run_task(task_id: str, scope=None):
         meta["usage"] = task_usage
         meta["usage_report"] = llm.usage_report(task_usage)
         meta["presentation"] = html_file.name
+
+        # Route 1 artifact sink: push to user-owned S3-compatible storage so
+        # the hosting container stays stateless. Failure degrades to local.
+        if artifact_sink.enabled():
+            meta["stage"] = "上传产物到对象存储"
+            save_meta(meta)
+            try:
+                uploaded = artifact_sink.upload_task(
+                    task_dir, task_id, wanted, stories)
+                if uploaded and not uploaded.get("error"):
+                    meta["artifact_urls"] = uploaded
+                    _log("产物已上传对象存储：%d 个文件（%s）" % (
+                        len(uploaded.get("files") or {}),
+                        uploaded.get("bucket", "")))
+                    if uploaded.get("errors"):
+                        _log("部分文件上传失败：%s" % uploaded["errors"])
+                else:
+                    _log("对象存储上传未完成：%s" % (uploaded or {}))
+            except Exception as exc:  # noqa: BLE001 - never fail the task
+                _log("对象存储上传异常，保留本地产物：%s" % exc)
+
         meta["state"] = "done"
         meta["stage"] = "已完成：%d 个故事视频" % len(stories)
         meta["story_index"] = len(stories)
@@ -781,6 +803,7 @@ def get_status(task_id: str, scope=None) -> dict:
         "story_total": len(meta.get("stories") or []),
         "slide_count": meta.get("slide_count", 0),
         "presentation": meta.get("presentation", ""),
+        "artifact_urls": meta.get("artifact_urls") or {},
         "quiz": meta.get("quiz_result") or {},
         "videos": videos,
         "usage": meta.get("usage") or {},
