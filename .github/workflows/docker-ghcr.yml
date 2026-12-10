@@ -17,7 +17,7 @@ concurrency:
 # GHCR package names must be lowercase. Keep this in sync with
 # deploy/k8s/20-deployment-service.yaml and integrations/workbuddy/*/mcp.cloud.json.
 env:
-  IMAGE: ghcr.io/zibin-git/ppt-training-video-quiz-mcp
+  IMAGE: ghcr.io/zibin-git/ppt-training-video-quiz-mcp-plus
 
 jobs:
   build:
