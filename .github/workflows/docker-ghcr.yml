@@ -19,8 +19,9 @@ concurrency:
 env:
   IMAGE: ghcr.io/zibin-git/ppt-training-video-quiz-mcp-plus
   # Tencent Cloud TCR personal edition (free, namespace must exist).
-  # Personal edition has a hard 100-tag quota, so CI trims old tags after
-  # every push (keep 50). All TCR_* secrets are optional: steps below skip
+  # Quota protection relies on the registry-side global image lifecycle
+  # policy (console: keep newest 50, triggers at the 100-tag cap), so CI
+  # does no tag trimming. TCR_* secrets are optional: steps below skip
   # themselves when they are absent, and GHCR remains the primary registry.
   TCR_IMAGE: ccr.ccs.tencentyun.com/zibin_mcp/pptquiz-plus
 
@@ -32,7 +33,6 @@ jobs:
     # (env context is allowed in if:). Absent secrets become empty strings.
     env:
       TCR_USERNAME_MIRROR: ${{ secrets.TCR_USERNAME }}
-      TENCENT_SECRET_ID_MIRROR: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -98,18 +98,6 @@ jobs:
             ${{ env.TCR_IMAGE }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      # Personal edition hard-caps tags at 100 per repo; trim to 50 after
-      # every push. Skips cleanly (exit 0) when API keys are absent.
-      - name: Trim old TCR tags
-        if: env.TENCENT_SECRET_ID_MIRROR != ''
-        continue-on-error: true
-        env:
-          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
-          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
-        run: |
-          pip install --quiet tencentcloud-sdk-python-tcr
-          python .github/scripts/tcr_cleanup.py --repo zibin_mcp/pptquiz-plus --keep 50
 
       # Argo CD watches Git, not the registry. Pin the immutable commit SHA
       # into the manifest so the Git change triggers a real rollout.
