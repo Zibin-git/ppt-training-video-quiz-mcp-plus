@@ -27,6 +27,12 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # secrets context is NOT allowed inside step `if:` conditionals, so the
+    # optional-secret gating below reads these job-level env mirrors instead
+    # (env context is allowed in if:). Absent secrets become empty strings.
+    env:
+      TCR_USERNAME_MIRROR: ${{ secrets.TCR_USERNAME }}
+      TENCENT_SECRET_ID_MIRROR: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -72,7 +78,7 @@ jobs:
       # amd64 only: personal-edition registries are aimed at self-hosted
       # x86 CI/k8s; GHCR keeps the multi-arch build.
       - name: Log in to Tencent TCR
-        if: ${{ secrets.TCR_USERNAME != '' }}
+        if: env.TCR_USERNAME_MIRROR != ''
         uses: docker/login-action@v3
         with:
           registry: ccr.ccs.tencentyun.com
@@ -80,7 +86,7 @@ jobs:
           password: ${{ secrets.TCR_PASSWORD }}
 
       - name: Push mirror image to TCR
-        if: ${{ secrets.TCR_USERNAME != '' }}
+        if: env.TCR_USERNAME_MIRROR != ''
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -96,7 +102,7 @@ jobs:
       # Personal edition hard-caps tags at 100 per repo; trim to 50 after
       # every push. Skips cleanly (exit 0) when API keys are absent.
       - name: Trim old TCR tags
-        if: ${{ secrets.TENCENTCLOUD_SECRET_ID != '' }}
+        if: env.TENCENT_SECRET_ID_MIRROR != ''
         continue-on-error: true
         env:
           TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
