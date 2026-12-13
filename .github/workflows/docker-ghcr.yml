@@ -75,8 +75,8 @@ jobs:
           cache-to: type=gha,mode=max
 
       # ---- Tencent Cloud TCR (personal edition, free) mirror push ----
-      # amd64 only: personal-edition registries are aimed at self-hosted
-      # x86 CI/k8s; GHCR keeps the multi-arch build.
+      # Both platforms: k3s/docker on ARM64 Windows (or Apple silicon) picks
+      # the arm64 entry; x86 servers pick amd64. GHCR and TCR now match.
       - name: Log in to Tencent TCR
         if: env.TCR_USERNAME_MIRROR != ''
         uses: docker/login-action@v3
@@ -90,7 +90,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: |
             ${{ env.TCR_IMAGE }}:latest
