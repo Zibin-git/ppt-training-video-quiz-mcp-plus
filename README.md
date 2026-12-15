@@ -1,9 +1,11 @@
-# ppt-training-video-quiz-mcp-video
+# ppt-training-video-quiz-mcp-plus
 
-MCP 版 PPT 培训视频 + 考核题生成器 **AI 视频分支**。从 `ppt-training-video-quiz-mcp` 复制而来，新增两项能力：
+MCP 版 PPT 培训视频 + 考核题生成器 **Plus 分支**（仓库 `Zibin-git/ppt-training-video-quiz-mcp-plus`）。从 `ppt-training-video-quiz-mcp` 复制而来，新增四项能力：
 
 1. **CogVideoX 图生视频混合模式**：勾选表的「AI 视频比例」拖动条（0–100%）决定每篇里有多少句子从静态图推近升级为智谱 CogVideoX-3 生成的短视频。默认 15% ≈ 每个故事 1 段，失败自动回退静态图推近。首帧直接取已生成的 CogView 图片，编码成 Base64 data URI 传给 API（不需要公网 URL）。
 2. **每次运行后的用量报告**：任务结束（成功/失败）时把 LLM token、出图张数、AI 视频段数写入 `meta.usage` 与 `meta.usage_report`，并输出在 `get_task_status` 与任务日志尾部。
+3. **S3 兼容产物推送（artifact sink）**：配置 `PPTVS_S3_*` 四件套后，任务收尾自动把 HTML / zip / mp4 推到 S3 兼容对象存储（R2 / COS / OSS / MinIO 均可），`get_status` 返回预签名 URL。缺配置时静默降级为本地模式，不影响本机使用。适合容器无持久盘的托管场景。
+4. **免费档跨进程锁**：调度门锁改用 OS 级文件锁（Linux `flock` / Windows `msvcrt`），进程崩溃由内核自动释放，配 60s 心跳 + 900s 自愈兜底，根治"锁残留卡死 300s"。
 
 ## 新增参数
 
@@ -51,7 +53,17 @@ pptquiz/service.py        ← 任务队列 / 状态 / 产物
 
 ## 交付链与统一 Web 入口
 
-制品库用 **GHCR**：`push main` 触发 GitHub Actions 构建 `linux/amd64 + linux/arm64` 镜像并推送。CI 会把完整 commit SHA 写回 K8s manifest 并提交，Argo CD 监听本仓库 `deploy/k8s` 的 Git 变化做 GitOps 滚动更新；K8s 用 streamable-http 对外服务。新建分支 / PR 本身不触发部署。
+制品库用 **GHCR + 腾讯云 TCR 双分发**：`push main` 触发 GitHub Actions 构建 `linux/amd64 + linux/arm64` 镜像，同时推送到：
+
+| 仓库 | 地址 | 用途 |
+|---|---|---|
+| GHCR（主） | `ghcr.io/zibin-git/ppt-training-video-quiz-mcp-plus` | 多架构、海外/通用 |
+| TCR（国内镜像） | `ccr.ccs.tencentyun.com/zibin_mcp/pptquiz-plus` | 公有仓库，国内拉取快、免 imagePullSecret |
+
+- 镜像用 BtbN 静态 ffmpeg（含 libass/drawtext），体积 ~466MB（原 apt 版 ~736MB）。
+- TCR 个人版配额保护由控制台「全局镜像生命周期管理」负责（保留最新 50 个 tag）；CI 只需 `TCR_USERNAME` / `TCR_PASSWORD` 两个 Secrets。
+- CI 会把完整 commit SHA 写回 K8s manifest 并提交，Argo CD 监听本仓库 `deploy/k8s` 的 Git 变化做 GitOps 滚动更新；K8s 用 streamable-http 对外服务。新建分支 / PR 本身不触发部署。
+- 本地 k3d 验证：`k3d image import` 或直接拉公有 TCR 镜像，`kubectl set image deployment/pptquiz -n pptquiz pptquiz=ccr.ccs.tencentyun.com/zibin_mcp/pptquiz-plus:latest`。
 
 所有 Web 入口共用同一域名，用路径区分：
 
@@ -364,4 +376,6 @@ start_generation(..., idempotency_key="ppt-v1-2026") → {"task_id": "...", "ide
 
 ## 状态
 
-仓库地址 `https://github.com/Zibin-git/ppt-training-video-quiz-mcp`。GHCR / K8s / Argo CD / Web 入口的物料已备好，待 PAT 授权后随本轮改动一起推送；推送后 Actions 会自动构建镜像。
+仓库地址 `https://github.com/Zibin-git/ppt-training-video-quiz-mcp-plus`（public，MIT）。GHCR + TCR 双分发、K8s / Argo CD / Web 入口物料、WorkBuddy 专用插件（`integrations/workbuddy/pptquiz-plus/`）均已推送，Actions 自动构建。MIT License 见 `LICENSE`（Copyright © 2026 Zibin-git）。
+
+验证记录：OS 级锁 112 项测试全过；artifact sink 120 项测试 + moto 真上传通过；plus 插件端到端试跑（75% 动图比例）成功；k3d 部署从公有 TCR 仓库匿名拉取，`/healthz` 200、原生 aarch64、真实 LLM 调用通过。已知取舍：GitHub 境外 runner → 腾讯云 registry 上传约 2 小时/轮（瘦身只减体积，治本需境内 self-hosted runner）。

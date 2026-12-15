@@ -17,6 +17,7 @@ tools/ffmpeg/
 Thumbs.db
 .smoke_test.py
 .dbg.py
-.verify_video.py
+.verify_*.py
+.push_*.py
 .verify_out/
-.verify_e2e.py
+joblog.txt
